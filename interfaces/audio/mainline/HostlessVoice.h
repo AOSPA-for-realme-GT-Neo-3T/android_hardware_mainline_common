@@ -34,7 +34,7 @@ class HostlessVoice {
             return;
         }
         if (worker_.joinable() ||
-            ::android::base::GetProperty("ro.product.device", "") != "rmx3371_mainline")
+            ::android::base::GetProperty("ro.product.device", "") != "spartan_mainline")
             return;
         // Default each new call to earpiece until routing explicitly selects speaker.
         speaker_ = false;
