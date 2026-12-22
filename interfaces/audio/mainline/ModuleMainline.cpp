@@ -114,6 +114,13 @@ ModuleMainline::ModuleMainline(std::unique_ptr<Configuration>&& config,
       hdmi_control_factory_(MakeHdmiControlFactory(inventory_, hbr_failures_)),
       forced_passthrough_formats_(ParseFormatList(properties.hdmi_passthrough_formats)),
       passthrough_port_id_(FindMixPort(routing::kPassthroughOutputMixPort)) {
+    routing_->SetDeviceListener([this](routing::DeviceRole role) {
+        if (role == routing::DeviceRole::kSpeaker) {
+            voice_.SetSpeaker(true);
+        } else if (role == routing::DeviceRole::kEarpiece) {
+            voice_.SetSpeaker(false);
+        }
+    });
     LOG(INFO) << __func__ << ": module ready";
 }
 
@@ -144,6 +151,13 @@ StreamDeps ModuleMainline::MakeStreamDeps() const {
 }
 
 // --- Optional sub-interfaces -------------------------------------------------
+
+ndk::ScopedAStatus ModuleMainline::updateAudioMode(
+        ::aidl::android::media::audio::common::AudioMode mode) {
+    auto result = Module::updateAudioMode(mode);
+    if (result.isOk()) voice_.Mode(mode == ::aidl::android::media::audio::common::AudioMode::IN_CALL);
+    return result;
+}
 
 ndk::ScopedAStatus ModuleMainline::getTelephony(std::shared_ptr<ITelephony>* _aidl_return) {
     // Voice calls need modem specific plumbing that a generic HAL can not offer.
@@ -202,6 +216,7 @@ ndk::ScopedAStatus ModuleMainline::getMicMute(bool* _aidl_return) {
 ndk::ScopedAStatus ModuleMainline::setMicMute(bool in_mute) {
     // Applied by the input streams: captured data is replaced by silence.
     LOG(INFO) << __func__ << ": " << in_mute;
+    voice_.Mute(in_mute);
     mic_muted_->store(in_mute, std::memory_order_relaxed);
     return ndk::ScopedAStatus::ok();
 }

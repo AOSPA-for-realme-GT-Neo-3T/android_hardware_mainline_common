@@ -20,8 +20,15 @@ std::string RoutingController::Key(const Endpoint& endpoint) {
     return std::to_string(endpoint.card) + "/" + endpoint.ucm_device;
 }
 
+void RoutingController::SetDeviceListener(std::function<void(DeviceRole)> listener) {
+    std::lock_guard guard(lock_);
+    device_listener_ = std::move(listener);
+}
+
 void RoutingController::Acquire(const Endpoint& endpoint) {
     if (endpoint.ucm_device.empty()) return;
+    std::function<void(DeviceRole)> listener;
+    {
     std::lock_guard guard(lock_);
     const int count = ++refcounts_[Key(endpoint)];
     LOG(DEBUG) << __func__ << ": \"" << endpoint.ucm_device << "\" on card " << endpoint.card
@@ -39,6 +46,9 @@ void RoutingController::Acquire(const Endpoint& endpoint) {
         LOG(INFO) << __func__ << ": enabled UCM device \"" << endpoint.ucm_device << "\" on card "
                   << endpoint.card;
     }
+    if (!endpoint.is_input) listener = device_listener_;
+    }
+    if (listener) listener(endpoint.role);
 }
 
 void RoutingController::Release(const Endpoint& endpoint) {

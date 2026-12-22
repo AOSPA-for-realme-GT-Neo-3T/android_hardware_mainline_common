@@ -12,6 +12,7 @@
 
 #include <core-impl/Module.h>
 
+#include "HostlessVoice.h"
 #include "Properties.h"
 #include "passthrough/HdmiControl.h"
 #include "passthrough/PassthroughSink.h"
@@ -36,6 +37,9 @@ class ModuleMainline final : public Module {
                    std::shared_ptr<routing::DeviceInventory> inventory);
 
   private:
+    HostlessVoice voice_;
+    ndk::ScopedAStatus updateAudioMode(::aidl::android::media::audio::common::AudioMode mode) override;
+
     // IModule
     ndk::ScopedAStatus getTelephony(std::shared_ptr<ITelephony>* _aidl_return) override;
     ndk::ScopedAStatus getBluetooth(std::shared_ptr<IBluetooth>* _aidl_return) override;

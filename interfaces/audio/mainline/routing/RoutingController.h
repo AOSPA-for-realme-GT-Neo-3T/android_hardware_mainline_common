@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <functional>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -26,6 +27,7 @@ class RoutingController {
 
     void Acquire(const Endpoint& endpoint);
     void Release(const Endpoint& endpoint);
+    void SetDeviceListener(std::function<void(DeviceRole)> listener);
 
     std::string Dump() const;
 
@@ -35,6 +37,7 @@ class RoutingController {
     const std::shared_ptr<DeviceInventory> inventory_;
     mutable std::mutex lock_;
     std::map<std::string, int> refcounts_;
+    std::function<void(DeviceRole)> device_listener_;
 };
 
 }  // namespace aidl::android::hardware::audio::core::mainline::routing
