@@ -22,6 +22,31 @@ apex {
     ],
 }
 
+// Gadget configfs helpers from AOSP hardware/google/pixel/usb
+// (android-16.0.0_r4), without the Pixel stats atoms, so the HAL does not
+// need hardware/google/pixel (AOSPA does not ship it).
+cc_library_static {
+    name: "libmainline_usbgadget_utils",
+    vendor: true,
+    srcs: [
+        "utils/CommonUtils.cpp",
+        "utils/MonitorFfs.cpp",
+        "utils/UsbGadgetAidlUtils.cpp",
+    ],
+    export_include_dirs: ["utils/include"],
+    cflags: [
+        "-Wall",
+        "-Werror",
+    ],
+    shared_libs: [
+        "android.hardware.usb.gadget-V1-ndk",
+        "libbase",
+        "libcutils",
+        "liblog",
+        "libutils",
+    ],
+}
+
 cc_binary {
     name: "android.hardware.usb.gadget-service.mainline",
     relative_install_path: "hw",
@@ -44,7 +69,7 @@ cc_binary {
         "libutils",
     ],
     static_libs: [
-        "//hardware/google/pixel/usb:libpixelusb-aidl",
+        "libmainline_usbgadget_utils",
     ],
     proprietary: true,
     export_shared_lib_headers: [

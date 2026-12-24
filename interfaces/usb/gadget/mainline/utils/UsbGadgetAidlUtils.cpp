@@ -21,7 +21,7 @@
 #include <android-base/properties.h>
 #include <utils/Log.h>
 
-#include "aidl/include/pixelusb/UsbGadgetAidlCommon.h"
+#include <pixelusb/UsbGadgetAidlCommon.h>
 
 namespace android {
 namespace hardware {
