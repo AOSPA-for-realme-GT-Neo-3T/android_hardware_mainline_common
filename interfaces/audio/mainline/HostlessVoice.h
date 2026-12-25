@@ -16,7 +16,7 @@
 
 namespace aidl::android::hardware::audio::core::mainline {
 
-// RMX3371 hostless DSP voice path. No PCM samples enter userspace.
+// spartan hostless DSP voice path. No PCM samples enter userspace.
 // Opens CS-Voice duplex automatically in AudioMode::IN_CALL, defaults output to
 // the top earpiece TFA9874 (0x34), switches dynamically to dual stereo speakers
 // when requested by AudioPolicyManager, and mutes only TX mic switches so the
@@ -34,7 +34,7 @@ class HostlessVoice {
             return;
         }
         if (worker_.joinable() ||
-            ::android::base::GetProperty("ro.product.device", "") != "rmx3371_mainline")
+            ::android::base::GetProperty("ro.product.device", "") != "spartan")
             return;
         // Default each new call to earpiece until routing explicitly selects speaker.
         speaker_ = false;
@@ -147,14 +147,14 @@ class HostlessVoice {
             SetControlRaw(ctl_, "Bottom Speaker Input Atten", spk_inlev.c_str(), nullptr);
             SetControlRaw(ctl_, "Top Speaker Amp Switch", "1", nullptr);
             SetControlRaw(ctl_, "Bottom Speaker Amp Switch", "1", nullptr);
-            LOG(INFO) << "RMX voice output -> speaker (atten=" << spk_atten
+            LOG(INFO) << "spartan voice output -> speaker (atten=" << spk_atten
                       << " inlev=" << spk_inlev << ")";
         } else {
             SetControlRaw(ctl_, "Bottom Speaker Amp Switch", "0", nullptr);
             SetControlRaw(ctl_, "Top Speaker TDM Atten", ep_atten.c_str(), nullptr);
             SetControlRaw(ctl_, "Top Speaker Input Atten", ep_inlev.c_str(), nullptr);
             SetControlRaw(ctl_, "Top Speaker Amp Switch", "1", nullptr);
-            LOG(INFO) << "RMX voice output -> earpiece (atten=" << ep_atten
+            LOG(INFO) << "spartan voice output -> earpiece (atten=" << ep_atten
                       << " inlev=" << ep_inlev << ")";
         }
     }
@@ -165,7 +165,7 @@ class HostlessVoice {
         SetControlRaw(ctl_, "ADC4_MIXER Switch", val, nullptr);
         SetControlRaw(ctl_, "ADC1 Switch", val, nullptr);
         SetControlRaw(ctl_, "ADC4 Switch", val, nullptr);
-        LOG(INFO) << "RMX voice mic mute=" << mute;
+        LOG(INFO) << "spartan voice mic mute=" << mute;
     }
 
     void RestoreSpeakerDefaultsLocked() {
@@ -218,7 +218,7 @@ class HostlessVoice {
 
     bool Open() {
         for (const auto& card : alsa::EnumerateCards()) {
-            if (card.name != "SM8250-RMX3371" || card.IsUsb()) continue;
+            if (card.name != "SM8250-Spartan" || card.IsUsb()) continue;
             for (const auto& pcm : card.pcms) {
                 if (!pcm.playback || !pcm.capture ||
                     (pcm.name.find("CS-Voice") == std::string::npos &&
@@ -281,9 +281,9 @@ class HostlessVoice {
                 tried = true;
                 if (!Open()) {
                     Close();
-                    LOG(ERROR) << "RMX voice route failed";
+                    LOG(ERROR) << "spartan voice route failed";
                 } else {
-                    LOG(INFO) << "RMX voice route prepared";
+                    LOG(INFO) << "spartan voice route prepared";
                 }
             }
             wake_.wait_for(lock, std::chrono::milliseconds(150));

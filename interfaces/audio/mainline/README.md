@@ -390,12 +390,12 @@ stream owns which exclusive PCM device.
   HDMI-only device without such reporting stays on the null speaker.
 * Cards that appear after the HAL started are not picked up (USB excepted).
 
-### RMX3371 userdebug hostless voice experiment
+### spartan userdebug hostless voice experiment
 
 The primary module watches Android IN_CALL via updateAudioMode. The board's
 CS-Voice PCM is separate from HiFi Mic and Speaker. Only a short explicit
 vendor.audio.mainline.voice_until lease (CLOCK_BOOTTIME seconds, up to six
-seconds ahead) allows opening the DSP pair on the SM8250-RMX3371 card.
+seconds ahead) allows opening the DSP pair on the SM8250-Spartan card.
 An external test controller must validate the active modem call before renewing.
 Microphone mute closes both directions. Ending the mode or losing the lease
 closes the PCM pair and restores changed controls. The experimental endpoint
